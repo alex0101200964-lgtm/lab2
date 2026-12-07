@@ -1,73 +1,78 @@
 -- =====================================================
 -- 1
 -- =====================================================
-SELECT DISTINCT дата_отгрузки
-FROM размещение
-WHERE количество_упаковок > 100
-  AND вес < 20
-ORDER BY дата_отгрузки;
+SELECT DISTINCT shipment_date
+FROM placement
+WHERE package_count > 100
+  AND weight < 20
+ORDER BY shipment_date;
+
 -- =====================================================
 -- 2
 -- =====================================================
 SELECT *
-FROM товар
-WHERE страна_производства IS NOT NULL
-  AND страна_производства NOT ILIKE 'россия'
-  AND производитель IS NOT NULL
-  AND производитель NOT ILIKE '%р%';
+FROM product
+WHERE country_of_origin IS NOT NULL
+  AND country_of_origin NOT ILIKE 'россия'
+  AND manufacturer IS NOT NULL
+  AND manufacturer NOT ILIKE '%р%';
+
 -- =====================================================
 -- 3
 -- =====================================================
-DROP TABLE IF EXISTS отгрузки_более_100;
+DROP TABLE IF EXISTS shipments_over_100;
 
-CREATE TABLE отгрузки_более_100 AS
+CREATE TABLE shipments_over_100 AS
 SELECT
-    р.номер_склада,
-    р.код_товара,
-    т.название,
-    р.количество_упаковок,
-    р.дата_отгрузки,
-    р.вес,
-    р.отметка_о_получении
-FROM размещение AS р
-JOIN товар AS т
-    ON р.код_товара = т.код_товара
-WHERE р.количество_упаковок > 100
-  AND р.вес < 20;
+    p.warehouse_no,
+    p.product_code,
+    pr.name,
+    p.package_count,
+    p.shipment_date,
+    p.weight,
+    p.receipt_confirmed
+FROM placement AS p
+JOIN product AS pr
+    ON p.product_code = pr.product_code
+WHERE p.package_count > 100
+  AND p.weight < 20;
+
 -- =====================================================
 -- 4
 -- =====================================================
-UPDATE отгрузки_более_100 AS о
-SET дата_приема = р.дата_приема
-FROM размещение AS р
-JOIN товар AS т
-    ON р.код_товара = т.код_товара
-WHERE о.номер_склада = р.номер_склада
-  AND о.код_товара = р.код_товара
-  AND о.дата_отгрузки = р.дата_отгрузки
-  AND т.страна_производства IS NOT NULL
-  AND т.страна_производства NOT ILIKE 'россия';
+UPDATE shipments_over_100 AS s
+SET receipt_date = p.receipt_date
+FROM placement AS p
+JOIN product AS pr
+    ON p.product_code = pr.product_code
+WHERE s.warehouse_no = p.warehouse_no
+  AND s.product_code = p.product_code
+  AND s.shipment_date = p.shipment_date
+  AND pr.country_of_origin IS NOT NULL
+  AND pr.country_of_origin NOT ILIKE 'россия';
+
 -- =====================================================
 -- 5
 -- =====================================================
-UPDATE отгрузки_более_100
-SET дата_отгрузки =
-    (дата_отгрузки + INTERVAL '1 month')::DATE
-WHERE дата_отгрузки >= DATE '2007-01-01'
-  AND дата_отгрузки < DATE '2008-01-01';
+UPDATE shipments_over_100
+SET shipment_date = (shipment_date + INTERVAL '1 month')::DATE
+WHERE shipment_date >= DATE '2007-01-01'
+  AND shipment_date < DATE '2008-01-01';
+
 -- =====================================================
 -- 6
 -- =====================================================
-DELETE FROM отгрузки_более_100
-WHERE вес > 10;
+DELETE FROM shipments_over_100
+WHERE weight > 10;
+
 -- =====================================================
 -- 7
 -- =====================================================
 SELECT
-    т.название,
-    ROUND(AVG(р.вес), 2) AS средний_вес
-FROM размещение AS р
-JOIN товар AS т
-    ON р.код_товара = т.код_товара
-GROUP BY т.название
-ORDER BY т.название;
+    pr.name,
+    ROUND(AVG(p.weight), 2) AS average_weight
+FROM placement AS p
+JOIN product AS pr
+    ON p.product_code = pr.product_code
+GROUP BY pr.name
+ORDER BY pr.name;
