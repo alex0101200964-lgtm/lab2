@@ -23,34 +23,33 @@ WHERE country_of_origin IS NOT NULL
 DROP TABLE IF EXISTS shipments_over_100;
 
 CREATE TABLE shipments_over_100 AS
-SELECT
-    p.warehouse_no,
-    p.product_code,
-    pr.name,
-    p.package_count,
-    p.shipment_date,
-    p.weight,
-    p.receipt_confirmed
+SELECT p.warehouse_no,
+       p.product_code,
+       pr.name,
+       p.package_count,
+       p.shipment_date,
+       p.weight,
+       p.receipt_confirmed
 FROM placement AS p
-JOIN product AS pr
-    ON p.product_code = pr.product_code
+JOIN product AS pr ON p.product_code = pr.product_code
 WHERE p.package_count > 100
   AND p.weight < 20;
 
 -- =====================================================
 -- 4
 -- =====================================================
+ALTER TABLE shipments_over_100
+ADD COLUMN receipt_date DATE;
+
 UPDATE shipments_over_100 AS s
 SET receipt_date = p.receipt_date
 FROM placement AS p
-JOIN product AS pr
-    ON p.product_code = pr.product_code
+JOIN product AS pr ON p.product_code = pr.product_code
 WHERE s.warehouse_no = p.warehouse_no
   AND s.product_code = p.product_code
   AND s.shipment_date = p.shipment_date
   AND pr.country_of_origin IS NOT NULL
   AND pr.country_of_origin NOT ILIKE 'россия';
-
 -- =====================================================
 -- 5
 -- =====================================================
