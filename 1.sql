@@ -1,13 +1,4 @@
 -- =====================================================
--- 1
--- =====================================================
-SELECT DISTINCT shipment_date
-FROM placement
-WHERE package_count > 100
-  AND weight < 20
-ORDER BY shipment_date;
-
--- =====================================================
 -- 2
 -- =====================================================
 SELECT *
@@ -42,7 +33,7 @@ ALTER TABLE shipments_over_100
 ADD COLUMN receipt_date DATE;
 
 UPDATE shipments_over_100 AS s
-SET receipt_date = p.receipt_date
+SET receipt_date = (p.shipment_date + INTERVAL '2 days')::DATE
 FROM placement AS p
 JOIN product AS pr ON p.product_code = pr.product_code
 WHERE s.warehouse_no = p.warehouse_no
@@ -50,6 +41,7 @@ WHERE s.warehouse_no = p.warehouse_no
   AND s.shipment_date = p.shipment_date
   AND pr.country_of_origin IS NOT NULL
   AND pr.country_of_origin NOT ILIKE 'россия';
+
 -- =====================================================
 -- 5
 -- =====================================================
